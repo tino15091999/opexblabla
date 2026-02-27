@@ -141,6 +141,80 @@ fun StockScreen(ticker: String) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Recherche par nom de société
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("Nom de la société (ex: Apple)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick = {
+                    val q = searchQuery.trim()
+                    if (q.isNotEmpty()) {
+                        scope.launch {
+                            isSearching = true
+                            searchError = null
+                            try {
+                                searchResults = StockApi.searchSymbols(q)
+                            } catch (e: Exception) {
+                                searchError = "Erreur de recherche"
+                                searchResults = emptyList()
+                            } finally {
+                                isSearching = false
+                            }
+                        }
+                    }
+                }
+            ) {
+                Text(if (isSearching) "Recherche..." else "Rechercher")
+            }
+
+            if (searchError != null) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = searchError!!, color = Color.Red)
+            }
+
+            if (searchResults.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Résultats :", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 200.dp)
+                ) {
+                    items(searchResults) { item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    selectedTicker = item.symbol
+                                    inputTicker = item.symbol
+                                    searchResults = emptyList()
+                                    searchQuery = item.description
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = item.symbol,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = item.description,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
             OutlinedTextField(
                 value = inputTicker,
                 onValueChange = { inputTicker = it.uppercase() },
