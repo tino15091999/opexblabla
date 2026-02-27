@@ -43,4 +43,48 @@ object StockApi {
 
         price
     }
+
+
+    data class SymbolSuggestion(
+        val symbol: String,
+        val displaySymbol: String,
+        val description: String,
+        val type: String,
+    )
+
+    suspend fun searchSymbols(query: String): List<SymbolSuggestion> = withContext(Dispatchers.IO) {
+        val encoded = URLEncoder.encode(query, "UTF-8")
+        val url = "https://finnhub.io/api/v1/search?q=$encoded&token=$API_KEY"
+
+        val request = Request.Builder()
+            .url(url)
+            .build()
+
+        val response = client.newCall(request).execute()
+        if (!response.isSuccessful) return@withContext emptyList<SymbolSuggestion>()
+
+        val body = response.body?.string() ?: return@withContext emptyList<SymbolSuggestion>()
+        val json = JSONObject(body)
+        val results = json.optJSONArray("result") ?: return@withContext emptyList<SymbolSuggestion>()
+
+        val list = mutableListOf<SymbolSuggestion>()
+        for (i in 0 until results.length()) {
+            val obj = results.getJSONObject(i)
+            val symbol = obj.optString("symbol")
+            val displaySymbol = obj.optString("displaySymbol", symbol)
+            val description = obj.optString("description")
+            val type = obj.optString("type")
+            if (symbol.isNotBlank()) {
+                list.add(
+                    SymbolSuggestion(
+                        symbol = symbol,
+                        displaySymbol = displaySymbol,
+                        description = description,
+                        type = type,
+                    )
+                )
+            }
+        }
+        list
+    }
 }
