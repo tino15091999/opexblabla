@@ -28,6 +28,11 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 
 enum class Status {
     UP, DOWN, SAME
@@ -61,7 +66,7 @@ fun StockScreen(ticker: String) {
     val scope = rememberCoroutineScope()
 
     var searchQuery by remember { mutableStateOf("") }
-    var searchResults by remember { mutableStateOf<List<SymbolSuggestion>>(emptyList()) }
+    var searchResults by remember { mutableStateOf<List<StockApi.SymbolSuggestion>>(emptyList()) }
     var isSearching by remember { mutableStateOf(false) }
     var searchError by remember { mutableStateOf<String?>(null) }
     var selectedTicker by remember { mutableStateOf(ticker) }

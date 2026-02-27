@@ -6,6 +6,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import java.net.URLEncoder
 
 /**
  * Récupère le cours réel d'une action via l'API Finnhub.
