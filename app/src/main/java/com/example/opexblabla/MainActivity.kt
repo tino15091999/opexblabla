@@ -58,6 +58,12 @@ fun StockScreen(ticker: String) {
     val coinsPlayer = remember { MediaPlayer.create(context, R.raw.coins) }
     val fartPlayer = remember { MediaPlayer.create(context, R.raw.fart) }
 
+    val scope = rememberCoroutineScope()
+
+    var searchQuery by remember { mutableStateOf("") }
+    var searchResults by remember { mutableStateOf<List<SymbolSuggestion>>(emptyList()) }
+    var isSearching by remember { mutableStateOf(false) }
+    var searchError by remember { mutableStateOf<String?>(null) }
     var selectedTicker by remember { mutableStateOf(ticker) }
     var inputTicker by remember { mutableStateOf(ticker) }
 
